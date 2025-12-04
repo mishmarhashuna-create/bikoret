@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>דו"ח ביקורת מוסדות חינוך</title>
+
+   <style>
+    body { font-family: Arial; background:#eef5f5; margin:0; padding:0; }
+    .container { max-width:900px; margin:auto; padding:16px; }
+    .card { background:white; padding:20px; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.1); }
+    select, input, textarea { width:100%; padding:12px; margin-top:4px; border:1px solid #ccc; border-radius:8px; font-size:16px; }
+    label { display:block; margin-top:12px; font-weight:bold; }
+    .radio-list { padding:10px; border:1px solid #ddd; border-radius:8px; max-height:250px; overflow-y:auto; background:#fafafa; }
+
+    @media (max-width:600px){
+      select, input, textarea { font-size:18px; }
+      select { -webkit-appearance:menulist; appearance:menulist; white-space:normal;}
+    }
+  </style>
+
+</head>
+
+<body>
+<div class="container">
+
+  <h1>דו"ח ביקורת מוסדות חינוך</h1>
+
+  <!-- SAYAR -->
+  <label>שם הסייר</label>
+  <select id="sayar">
+    <option value="">בחר...</option>
+    <option>מתן</option>
+    <option>הייתאם</option>
+    <option>חליל</option>
+    <option>רפי</option>
+    <option>אדיר</option>
+    <option>תמיר</option>
+    <option>לידור</option>
+    <option>בר</option>
+    <option>פבל</option>
+    <option>פבלו</option>
+    <option>ריקי</option>
+    <option>אחישי</option>
+    <option>עומר מילואים</option>
+    <option>אילן</option>
+  </select>
+
+  <!-- DATE -->
+  <label>תאריך</label>
+  <input id="date" type="date">
+
+  <!-- TIME -->
+  <label>שעה</label>
+  <input id="time" type="time">
+
+  <!-- GPS -->
+  <label>מיקום בשטח</label>
+  <button id="gpsBtn" class="gpsBtn">📍 קבל מיקום</button>
+  <input id="gps" type="text" readonly>
+
+  <!-- GIZRA -->
+  <label>גזרה</label>
+  <select id="district">
+    <option value="">בחר...</option>
+    <option value="מזרח">מזרח</option>
+    <option value="מרכז">מרכז</option>
+    <option value="מערב">מערב</option>
+  </select>
+
+  <!-- MOSAD TYPE -->
+  <label>סוג מוסד</label>
+  <select id="mosadType">
+    <option value="">בחר...</option>
+    <option value="gan">גן</option>
+    <option value="beit_sefer">בית ספר</option>
+  </select>
+
+  <!-- MOSAD LIST (RADIO BUTTONS) -->
+  <label>בחר מוסד</label>
+  <div id="mosadList" class="radio-list">
+    <!-- JS dolduracak -->
+  </div>
+
+  <!-- ADDRESS -->
+  <label>כתובת</label>
+  <input id="address" type="text" readonly>
+
+  <!-- FIELD CHECK -->
+  <label>השומר נמצא בשטח?</label>
+  <select id="hasGuard">
+    <option value="">בחר...</option>
+    <option>כן</option>
+    <option>לא</option>
+  </select>
+
+  <label>האם הכל תקין?</label>
+  <select id="allGood">
+    <option value="">בחר...</option>
+    <option>כן</option>
+    <option>לא</option>
+  </select>
+
+  <label>האם היה אירוע / מפגע?</label>
+  <select id="incident">
+    <option value="">בחר...</option>
+    <option>כן</option>
+    <option>לא</option>
+  </select>
+
+  <!-- NOTES -->
+  <label>הערות</label>
+  <textarea id="notes" rows="3"></textarea>
+
+  <!-- PHOTO -->
+  <label>העלה תמונה</label>
+  <input id="photo" type="file" accept="image/*" capture="camera">
+
+  <!-- SEND -->
+  <button id="sendBtn" class="sendBtn">📤 שלח דו"ח</button>
+
+</div>
+<script>
+<!-- JAVASCRIPT -->
+/* -------------------------------------------------
+   AUTO DATE & TIME
+------------------------------------------------- */
+window.onload = function () {
+  const now = new Date();
+  document.getElementById('date').value = now.toISOString().split('T')[0];
+  document.getElementById('time').value = now.toTimeString().slice(0,5);
+};
+
+/* -------------------------------------------------
+   GPS LOCATION
+------------------------------------------------- */
+document.getElementById("gpsBtn").addEventListener("click", function () {
+  if (!navigator.geolocation) {
+    alert("המכשיר אינו תומך ב-GPS");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      document.getElementById("gps").value = `${lat}, ${lon}`;
+    },
+    () => alert("לא ניתן לקבל מיקום")
+  );
+});
+
+/* -------------------------------------------------
+   MOSAD DATA (GAN + BEIT SEFER)
+------------------------------------------------- */
+const mosadData = {
+  gan: {
+    "מזרח": [
+      { name: "ארגמן", address: "א.ד גורדון 30" },
+      { name: "כפיר", address: "א.ד גורדון 30" },
+      { name: "אייל", address: "א.ד גורדון 35" },
+      { name: "חופית", address: "א.ד גורדון 35" },
+      { name: "יערה", address: "א.ד גורדון 35" },
+      { name: "עופר", address: "א.ד גורדון 35" },
+      { name: "אלמוג", address: "אמה טאובר 8" },
+      { name: "הגפן", address: "אמה טאובר 8" },
+      { name: "הרדוף", address: "בר כוכבא 113/115" },
+      { name: "ליבנה", address: "בר כוכבא 113/115" },
+      { name: "קמה", address: "גבעת החלומות 10-12" },
+      { name: "שדמה", address: "גבעת החלומות 10-12" },
+      { name: "ספיר", address: "דוד אלרואי 34" },
+      { name: "לבונה", address: "האילנות 59" },
+      { name: "מור", address: "האילנות 59" },
+      { name: "סייפנים", address: "האילנות 59" },
+      { name: "אילנות", address: "הבוסתן 23" },
+      { name: "חבצלת", address: "הבוסתן 23" },
+      { name: "אמנון ותמר", address: "המקובלים 38" },
+      { name: "חיטים", address: "המקובלים 38" },
+      { name: "לוטם", address: "המקובלים 38" },
+      { name: "שנהב", address: "הערבה 3" },
+      { name: "כרכום", address: "הפיוס 2" },
+      { name: "ראם", address: "הפיוס 2" },
+      { name: "כרמל", address: "הר מירון 2" },
+      { name: "גלבוע", address: "הר עצמון 14" },
+      { name: "כרמים", address: "הר עצמון 14" },
+      { name: "אלון", address: "הר עצמון 19" },
+      { name: "צבעוני", address: "הרב עוזיאל 13" },
+      { name: "נרקיסים", address: "הרקפות 5" },
+      { name: "רקפת", address: "הרקפות 5" },
+      { name: "צאלים", address: "השופטים 10" },
+      { name: "שובל", address: "השופטים 10" },
+      { name: "רעות", address: "י.ל. פרץ 31" },
+      { name: "תהילת ישראל - חביבה", address: "י.ל. פרץ 31" },
+      { name: "יובל", address: "יהודה הנשיא 12" },
+      { name: "יקינטון", address: "ליל הגשרים 2" },
+      { name: "סחלב", address: "ליל הגשרים 2" },
+      { name: "שירת ישראל - רבקי", address: "מורדי הגטאות 58" },
+      { name: "דרור", address: "מורן 8" },
+      { name: "בוסתן", address: "סמטת מורי עפארי" },
+      { name: "דגנית", address: "סמטת מורי עפארי" },
+      { name: "גאולת ישראל", address: "סמטת רחל 17" },
+      { name: "ניצן", address: "פורצי הדרך 32" },
+      { name: "פטל", address: "פורצי הדרך 32" },
+      { name: "אביב חט\"צ", address: "פנקס 2" },
+      { name: "השלום", address: "פנקס 2" },
+      { name: "יסמין", address: "שד' אמנון ותמר 3" },
+      { name: "נופר", address: "שד' אמנון ותמר 3" },
+      { name: "במבי", address: "שמחה הולצברג 4" },
+      { name: "צאלון", address: "שמחה הולצברג 4" },
+      { name: "אורן", address: "שמחה הולצברג 5" },
+      { name: "ענבר", address: "שמחה הולצברג 5" }
+    ],
+    "מרכז": [
+      { name: "אלומות", address: "אביב 3" },
+      { name: "אגס", address: "אבן עזרא 33" },
+      { name: "תפוז", address: "אבן עזרא 33" },
+      { name: "תפוח", address: "אבן עזרא 33" },
+      { name: "כחל", address: "אבן עזרא 9" },
+      { name: "עפרוני", address: "אבן עזרא 9" },
+      { name: "אביבים", address: "אשר ברש 34" },
+      { name: "אילת", address: "אשר ברש 34" },
+      { name: "הדר", address: "בני בינימין 20" },
+      { name: "הדס", address: "בר אילן 14" },
+      { name: "חרצית", address: "בר אילן 24" },
+      { name: "מירון", address: "בר אילן 44" },
+      { name: "שרון", address: "בר אילן 44" },
+      { name: "טל", address: "דוד שמעוני 19" },
+      { name: "ברקת", address: "דוד שמעוני 15" },
+      { name: "זית", address: "דוד שמעוני 15" },
+      { name: "שיטה", address: "דוד שמעוני 15" },
+      { name: "שקד", address: "דוד שמעוני 15" },
+      { name: "דולב", address: "דוד שמעוני 17" },
+      { name: "דוכיפת", address: "דוד שמעוני 21" },
+      { name: "נחליאלי", address: "דוד שמעוני 23" },
+      { name: "לילך", address: "דורי 13" },
+      { name: "שלדג", address: "דורי 13" },
+      { name: "אדרת", address: "הבנים 48" },
+      { name: "שיבולים", address: "הבנים 48" },
+      { name: "לוטוס", address: "ההגנה 38א׳" },
+      { name: "פרג", address: "ההגנה 38א׳" },
+      { name: "אלה", address: "ההגנה 64" },
+      { name: "בת-חן", address: "הכוזרי 6" },
+      { name: "כלנית", address: "הרב מימון 7" },
+      { name: "מרגנית", address: "הרב מימון 7" },
+      { name: "תדהר", address: "חנקין 4" },
+      { name: "תרזה", address: "חנקין 4" },
+      { name: "ארבל", address: "י.ל ברוך 44" },
+      { name: "כנען", address: "י.ל ברוך 44" },
+      { name: "ברקן", address: "יגאל אלון 42" },
+      { name: "מורן", address: "יגאל אלון 42" },
+      { name: "זוהר", address: "יהודה הלוי 27" },
+      { name: "כוכב", address: "יהודה הלוי 27" },
+      { name: "סמדר", address: "לאה גולדברג 6" },
+      { name: "שלהב", address: "לאה גולדברג 6" },
+      { name: "דליות", address: "לייב יפה 70" },
+      { name: "לשם", address: "לייב יפה 70" },
+      { name: "ערמונים", address: "מלכי יהודה 30" },
+      { name: "שיזף", address: "נתן אלתרמן 13" },
+      { name: "שקמים", address: "נתן אלתרמן 13" },
+      { name: "אירוס", address: "עזרא הסופר 2" },
+      { name: "נורית", address: "עזרא הסופר 2" }
+    ],
+    "מערב": [
+      { name: "הגאולה", address: "אנצו' סירני 9" },
+      { name: "אורות", address: "בן אליעזר 31" },
+      { name: "דקל", address: "בן אליעזר 31" },
+      { name: "האשל", address: "האשל 30" },
+      { name: "גולן", address: "הורדים 1" },
+      { name: "תבור", address: "הורדים 1" },
+      { name: "ירדן", address: "הזמר העברי 3" },
+      { name: "שניר", address: "הזמר העברי 3" },
+      { name: "אורנים", address: "המגינים 11" },
+      { name: "ברושים", address: "המגינים 11" },
+      { name: "גרניום", address: "הרב עובדיה יוסף 19" },
+      { name: "טימין", address: "הרב עובדיה יוסף 19" },
+      { name: "נענע", address: "הרב עובדיה יוסף 19" },
+      { name: "קינמון", address: "הרב עובדיה יוסף 19" },
+      { name: "שמיר", address: "הרב עובדיה יוסף 19" },
+      { name: "אגם", address: "הרדופים 21" },
+      { name: "כנרת", address: "הרדופים 21" },
+      { name: "אשכול", address: "התזמורת 12" },
+      { name: "לימונית", address: "התזמורת 12" },
+      { name: "מרווה", address: "התזמורת 12" },
+      { name: "כינור", address: "התזמורת 18" },
+      { name: "מפוחית", address: "התזמורת 18" },
+      { name: "פעמון", address: "התזמורת 18" },
+      { name: "טופז חדש", address: "יהודה אלקלעי 10" },
+      { name: "אגמית", address: "יהודה אלקלעי 10" },
+      { name: "ברבור", address: "יהודה אלקלעי 10" },
+      { name: "אנפה - חט\"צ", address: "נורדאו 26" },
+      { name: "עגורים-חט\"צ", address: "נורדאו 26" },
+      { name: "שחף חט\"צ", address: "נורדאו 26" },
+      { name: "גורן", address: "נתן אלבז 1" },
+      { name: "סלעית", address: "נתן אלבז 1" },
+      { name: "צוקית", address: "נתן אלבז 1" },
+      { name: "שוהם", address: "נתן אלבז 1" },
+      { name: "אדמונית", address: "נתן אלבז 11" },
+      { name: "אסיף", address: "נתן אלבז 11" },
+      { name: "תורמוס", address: "נתן אלבז 11" },
+      { name: "תות", address: "נתן אלבז 11" },
+      { name: "אלונים", address: "נתן אלבז 13" },
+      { name: "החורשה", address: "נתן אלתרמן 13" },
+      { name: "יובלים", address: "נתן אלתרמן 13" },
+      { name: "אלמוגים", address: "נתן אלתרמן 21" },
+      { name: "צדפים", address: "נתן אלתרמן 21" }
+    ]
+  },
+
+  beit_sefer: {
+    "מזרח": [
+      { name: "אילנות", address: "הדקל 35" },
+      { name: "נתיב", address: "רוחמה 1" },
+      { name: "בן צבי", address: "דוד אלרואי 1 / הר מירון 10" },
+      { name: "גורדון", address: "יצחק שדה 20" },
+      { name: "וולפסון", address: "מורדי הגטאות 58" },
+      { name: "רמב\"ם", address: "פנקס 2" },
+      { name: "לב טוב", address: "רבי עקיבא 7 / ביל\"ו 34" },
+      { name: "חט\"ב זאב", address: "יהודה הנשיא 92" },
+      { name: "עתיד רזיאל", address: "דוד רזיאל 24" },
+      { name: "חט\"ב רעות", address: "זיסו 9" },
+      { name: "תיכון לחיים", address: "הר סיני 15" },
+      { name: "תיכון דור", address: "רביבים 1" }
+    ],
+
+    "מרכז": [
+      { name: "שז\"ר", address: "הנוטרים 11" },
+      { name: "אולפנה צביה", address: "העצמאות 62" },
+      { name: "בר אילן", address: "בר אילן 14" },
+      { name: "אלון", address: "אשר ברש 7 / זלמן שניאור 13" },
+      { name: "ברנר", address: "יגאל אלון 42" },
+      { name: "ויצמן", address: "ויצמן 14 / לוין שמעון 1" },
+      { name: "יוחנני", address: "ההגנה 64" },
+      { name: "חט\"ב בן-גוריון", address: "אבן עזרא 13" },
+      { name: "חט\"ב שמואל הנגיד", address: "שמואל הנגיד 21" },
+      { name: "תיכון היובל", address: "דוד שמעוני 27 / יהודה אלקלעי 24" },
+      { name: "מונטסורי", address: "דוד שמעוני 25" },
+      { name: "אופק", address: "שמאי 10" },
+      { name: "מרכז מטאור", address: "רש\"י פינת אלתרמן" },
+      { name: "יצחק נבון", address: "אלתרמן 31" }
+    ],
+
+    "מערב": [
+      { name: "ברנדייס", address: "נורדאו 26 / המעלות 9" },
+      { name: "נוף ים", address: "הנשיא 29" },
+      { name: "קורצ'אק", address: "ז'בוטינסקי 25" },
+      { name: "קרן אור", address: "ז'בוטינסקי 25" },
+      { name: "יצחק שמיר", address: "הרב עובדיה 17" },
+      { name: "נעמי שמר", address: "יוסי שריד 2 (מתחם 406)" },
+      { name: "הנדיב", address: "יצחק שמיר (מתחם 406)" },
+      { name: "חט\"ב אלתרמן", address: "יוסי שריד 2 (מתחם 406)" },
+      { name: "חינוך ימי", address: "הצדף 1" },
+      { name: "מפתן ארז", address: "הנדיב 75" },
+      { name: "חט\"ב סמדר", address: "וינגייט 150" },
+      { name: "חט\"ב יד גיורא", address: "זבוטינסקי 3" },
+      { name: "תיכון הנדסאים", address: "זבוטינסקי 3" },
+      { name: "מרכז מדעים", address: "ז'בוטינסקי 3" },
+      { name: "תיכון חדש", address: "שבעת הכוכבים 2" },
+      { name: "תיכון הראשונים", address: "הרב קוק 30 / שמשון הגיבור 10" }
+    ]
+  }
+};
+
+/* -------------------------------------------------
+   UPDATE MOSAD LIST (RADIO BUTTONS)
+------------------------------------------------- */
+document.getElementById("mosadType").addEventListener("change", updateMosadList);
+document.getElementById("district").addEventListener("change", updateMosadList);
+
+function updateMosadList() {
+  const district = document.getElementById('district').value;
+  const type = document.getElementById('mosadType').value;
+  const box = document.getElementById('mosadList');
+  box.innerHTML = '';
+
+  if (!type || !district) {
+    box.innerHTML = "<p style='color:gray;'>בחר סוג מוסד וגזרה</p>";
+    return;
+  }
+
+  const list = mosadData[type][district];
+  if (!list) {
+    box.innerHTML = "<p style='color:gray;'>אין מוסדות זמינים</p>";
+    return;
+  }
+
+  list.forEach(item => {
+    box.innerHTML += `
+      <div>
+        <input type="radio" name="mosad" value="${item.name}"
+        data-address="${item.address}" onchange="setAddress(this)">
+        ${item.name} — <span style="color:gray">${item.address}</span>
+      </div>`;
+  });
+}
+
+/* -------------------------------------------------
+   SET ADDRESS WHEN MOSAD SELECTED
+------------------------------------------------- */
+function setAddress(radio) {
+  document.getElementById("address").value = radio.dataset.address;
+}
+
+/* -------------------------------------------------
+   SEND FORM (UPLOAD + SHEET)
+------------------------------------------------- */
+document.getElementById("sendBtn").addEventListener("click", submitForm);
+
+function submitForm() {
+
+  const sayar = document.getElementById("sayar").value;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+
+  const district = document.getElementById("district").value;
+  const type = document.getElementById("mosadType").value;
+  const mosad = document.querySelector('input[name="mosad"]:checked');
+
+  const address = document.getElementById("address").value;
+  const gps = document.getElementById("gps").value;
+
+  const hasGuard = document.getElementById("hasGuard").value;
+  const allGood = document.getElementById("allGood").value;
+  const incident = document.getElementById("incident").value;
+  const notes = document.getElementById("notes").value;
+
+  const photoInput = document.getElementById("photo");
+
+  if (!sayar || !district || !type || !mosad) {
+    alert("אנא מלא את כל השדות הנדרשים");
+    return;
+  }
+
+  const formData = {
+    date,
+    time,
+    sayar,
+    district,
+    type,
+    mosadName: mosad.value,
+    address,
+    gps,
+    hasGuard,
+    allGood,
+    incident,
+    notes,
+    photoUrl: ""
+  };
+
+  if (photoInput.files.length > 0) {
+    let file = photoInput.files[0];
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+      let base64Image = e.target.result;
+
+      google.script.run
+        .withSuccessHandler(function(url) {
+          formData.photoUrl = url;
+
+          google.script.run
+            .withSuccessHandler(function() {
+              alert("הדו\"ח נשלח בהצלחה!");
+              window.location.reload();
+            })
+            .saveFormData(formData);
+        })
+        .uploadImageToDrive(base64Image, "photo_" + Date.now() + ".jpg");
+    };
+
+    reader.readAsDataURL(file);
+  } 
+  else {
+    google.script.run
+      .withSuccessHandler(function() {
+        alert("הדו\"ח נשלח בהצלחה!");
+        window.location.reload();
+      })
+      .saveFormData(formData);
+  }
+}
+</script>
+
+</body>
+</html>
